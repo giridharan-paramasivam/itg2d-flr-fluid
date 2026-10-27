@@ -2,12 +2,12 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata from this file."
 type: software
 title: "itg2d-flr-fluid"
-abstract: "Initial public release of itg2d-flr-fluid, a pseudospectral solver for 2D fluid ITG with FLR nonlinearities. See README for setup, dependencies, and usage."
-version: v1.0.0
-date-released: "2026-08-31"
+abstract: "itg2d-flr-fluid, a pseudospectral solver for 2D fluid ITG with FLR nonlinearities. See README for setup, dependencies, and usage."
+version: v1.0.1
+date-released: "2026-10-27"
 license: CC-BY-4.0
 repository-code: "https://github.com/giridharan-paramasivam/itg2d-flr-fluid"
-doi: "10.5281/zenodo.22208949"
+doi: "10.5281/zenodo.23694735"
 authors:
 - family-names: "Paramasivam"
   given-names: "Giridharan"
@@ -23,6 +23,3 @@ keywords:
 - "euroscivoc:751"
 - "Nuclear fusion"
 - "Turbulence"
-identifiers:
-- type: swh
-  value: "swh:1:dir:84146d37f2959e7c193e39e6a735349e1cbae37e;origin=https://doi.org/10.5281/zenodo.22208948;visit=swh:1:snp:36758b523d1d2d8acce056701162c26f63d4bb01;anchor=swh:1:rel:fac69a195e8a341331afdf788f23111ef6e24e85;path=giridharan-paramasivam-itg2d-flr-fluid-24b277a"
