@@ -10,7 +10,7 @@ Initialize the submodules with:
 git submodule update --init --recursive
 ```
 
-The code requires a CUDA-capable GPU, CuPy, and a CUDA-enabled PyTorch installation. The growth-rate calculation uses PyTorch on the GPU.
+The code requires a CUDA-capable GPU and CuPy with `cupy.linalg.eigvals` support. The growth-rate calculation uses CuPy on the GPU.
 
 The [`requirements.txt`](requirements.txt) file contains the Python dependencies. The versions may need to be adjusted for different environments. Install them with:
 
@@ -52,7 +52,7 @@ Simulation parameters are saved in the `params` group while `kx`, `ky`, `t0` and
 
 `H` is the hypo-viscosity coefficient.
 
-`gammax` is the maximum linear growth rate of the system. It is computed using the `gam_max` functions in [`modules/gamma.py`](modules/gamma.py#L31) and [`modules/gamma_PV.py`](modules/gamma_PV.py#L31), which use PyTorch to calculate the growth rates of the linearized system.
+`gammax` is the maximum linear growth rate of the system. It is computed using the `gam_max` functions in [`modules/gamma.py`](modules/gamma.py#L31) and [`modules/gamma_PV.py`](modules/gamma_PV.py#L31), which use CuPy to calculate the growth rates of the linearized system.
 
 `dtstep` is the time step for the solver.
 

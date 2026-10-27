@@ -1,17 +1,18 @@
 import numpy as np
 import cupy as cp
-import torch
 
 def init_linmats(kx,ky,pars,n_hyper=1):    
     # Initializing the linear matrices
     kapn,kapt,kapb,D,H = [
-        torch.tensor(pars[l]).cpu() for l in ['kapn','kapt','kapb','D','H']
+        pars[l] for l in ['kapn','kapt','kapb','D','H']
     ]
+    kx = cp.asarray(kx)
+    ky = cp.asarray(ky)
     kpsq = kx**2 + ky**2
         
     sigk = ky>0
     Lk=sigk+kpsq
-    lm=torch.zeros(kx.shape+(2,2),dtype=torch.complex64)
+    lm=cp.zeros(kx.shape+(2,2),dtype=cp.complex64)
     lm[:,0,0]=-1j*D*kpsq**n_hyper-1j*sigk*H/kpsq**2
     lm[:,0,1]=(kapn+kapt)*ky
     lm[:,1,0]=-kapb*ky/Lk
@@ -20,19 +21,13 @@ def init_linmats(kx,ky,pars,n_hyper=1):
     return lm
 
 def linfreq(kx, ky, pars, n_hyper=1):
-    lm = init_linmats(torch.from_numpy(kx), torch.from_numpy(ky), pars, n_hyper=n_hyper).cuda()
-    w = torch.linalg.eigvals(lm)
-    iw = torch.argsort(-w.imag, -1)
-    lam = torch.gather(w, -1, iw).cpu().numpy()
-    del lm, w, iw
-    torch.cuda.empty_cache()
-    return lam
+    lm = init_linmats(kx, ky, pars, n_hyper=n_hyper)
+    w = cp.linalg.eigvals(lm)
+    iw = cp.argsort(-w.imag, axis=-1)
+    lam = cp.take_along_axis(w, iw, axis=-1)
+    return cp.asnumpy(lam)
 
 def gam_max(kx, ky, kapn, kapt, kapb, D, H, n_hyper=1):
-    if isinstance(ky, cp.ndarray):
-        kx = kx.get()
-        ky = ky.get()
-        
     base_pars={'kapn':kapn,
         'kapt':kapt,
         'kapb':kapb,
@@ -42,3 +37,33 @@ def gam_max(kx, ky, kapn, kapt, kapb, D, H, n_hyper=1):
     om=linfreq(kx,ky,base_pars, n_hyper=n_hyper)
     gam=om.imag[:,0]
     return np.max(gam)
+
+def ky_max(kx, ky, kapn, kapt, kapb, D, H, n_hyper=1):
+    if isinstance(ky, cp.ndarray):
+        kx = kx.get()
+        ky = ky.get()
+
+    base_pars={'kapn':kapn,
+        'kapt':kapt,
+        'kapb':kapb,
+        'D':D,
+        'H':H}
+
+    om=linfreq(kx, ky, base_pars, n_hyper=n_hyper)
+    gam=om.imag[:,0]
+    return ky[np.argmax(gam)]
+
+def Dturb(kx, ky, kapn, kapt, kapb, D, H, n_hyper=1):
+    if isinstance(ky, cp.ndarray):
+        kx = kx.get()
+        ky = ky.get()
+
+    base_pars={'kapn':kapn,
+        'kapt':kapt,
+        'kapb':kapb,
+        'D':D,
+        'H':H}
+
+    om=linfreq(kx, ky, base_pars, n_hyper=n_hyper)
+    gam=om.imag[:,0]
+    return gam/(kx**2+ky**2)
